@@ -423,6 +423,8 @@ button.link { background: none; border: 0; padding: 0 0 0 6px; color: var(--jade
 .ausf { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 14px; align-items: end; margin: 8px 0; }
 .ausf .fbtn button { width: 100%; }
 .ausf [hidden] { display: none; }
+.ausf .arule { display: block; margin-top: 6px; font-size: .9em; color: var(--ink-soft); }
+.ausf .arule select { width: auto; max-width: 100%; }
 /* ---------- โหมด ---------- */
 .modesw { display: inline-flex; border: 1px solid var(--jade); border-radius: 999px; padding: 2px; gap: 2px; }
 .modesw button { background: none; color: var(--jade); border-radius: 999px; padding: 5px 14px; font-size: .88rem; }
@@ -3268,7 +3270,8 @@ body.gen .why .src { display: block; }
         deal: { plus: ['成', '定', '收', '执'], block: ['破', '闭'] },
         job: { plus: ['开', '成', '定'], block: ['破', '闭'] },
         move: { plus: ['成', '开', '定'], block: ['破', '闭', '危'] },
-        wedding: { plus: ['成', '定', '开'], block: ['破', '闭', '危'] }
+        wedding: { plus: ['成', '定', '开'], block: ['破', '闭', '危'] },
+        general: { plus: ['成', '开', '定', '满'], block: ['破', '闭'] }
     };
     // กงหวั่ง: ราศีล่าง 2 ตัวที่ว่างในรอบ 10 วัน (旬) ของเสานั้น
     const kong = (p) => { const s = ((p.branch - p.stem) % 12 + 12) % 12; return [(s + 10) % 12, (s + 11) % 12]; };
@@ -3302,8 +3305,24 @@ body.gen .why .src { display: block; }
         { id: 'deal', name: 'เจรจาธุรกิจ ลงทุน', groups: [2], pref: ['正财'] },
         { id: 'job', name: 'สมัครงาน สอบ ติดต่อราชการ', groups: [3, 4], pref: ['正官', '正印'] },
         { id: 'move', name: 'ย้ายบ้าน ขึ้นบ้านใหม่ เดินทางไกล', groups: [], pref: [], calm: true },
-        { id: 'wedding', name: 'แต่งงาน หมั้น', groups: [], pref: [], wedding: true }
+        { id: 'wedding', name: 'แต่งงาน หมั้น', groups: [], pref: [], wedding: true },
+        { id: 'general', name: 'เรื่องทั่วไป (ดูจากธาตุที่ส่งเสริมดวง)', groups: [], pref: [] }
     ];
+    // จัดเรื่องที่ผู้ใช้พิมพ์เองเข้ากลุ่มเกณฑ์ (ตรวจตามลำดับ กลุ่มแรกที่เจอคำก่อนชนะ)
+    const KEYWORDS = [
+        ['wedding', ['แต่งงาน', 'หมั้น', 'สู่ขอ', 'ขอแต่ง', 'สมรส', 'วิวาห์', 'ยกน้ำชา']],
+        ['job', ['สมัครงาน', 'สัมภาษณ์', 'สอบ', 'ราชการ', 'เลื่อนตำแหน่ง', 'ตำแหน่ง', 'ขอทุน', 'ยื่นใบ', 'เริ่มงาน', 'เข้างาน', 'รับตำแหน่ง', 'ย้ายงาน']],
+        ['deal', ['เจรจา', 'ลงทุน', 'หุ้น', 'ต่อรอง', 'ดีล', 'ร่วมทุน', 'ประมูล', 'นำเสนอ', 'ปิดการขาย']],
+        ['business', ['เปิดร้าน', 'เปิดตัว', 'เปิดกิจการ', 'เริ่มกิจการ', 'เริ่มธุรกิจ', 'ธุรกิจ', 'บริษัท', 'ร้าน', 'ขายของ', 'วางขาย', 'เปิดสาขา', 'กิจการ']],
+        ['contract', ['สัญญา', 'เซ็น', 'ลงนาม', 'ซื้อ', 'โอน', 'กู้', 'จดทะเบียน', 'เอกสาร', 'จำนอง', 'ทำนิติกรรม', 'เช่า']],
+        ['move', ['ย้ายบ้าน', 'ย้าย', 'ขึ้นบ้านใหม่', 'เข้าบ้านใหม่', 'เดินทาง', 'บิน', 'ต่างประเทศ', 'ท่องเที่ยว', 'เที่ยว', 'ไปต่างจังหวัด']]
+    ];
+    function classify(text) {
+        const t = String(text || '').replace(/\s+/g, '');
+        if (!t) return 'general';
+        const hit = KEYWORDS.find(([, ws]) => ws.some((w) => t.includes(w)));
+        return hit ? hit[0] : 'general';
+    }
     const MAX_DAYS = 92;
     const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     const WD = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
@@ -3382,8 +3401,8 @@ body.gen .why .src { display: block; }
         const ranked = ok.slice(0, top).filter((x) => x.score > 0).map((x) => Object.assign(x, { hours: bestHours(people, P, x.date.year, x.date.month, x.date.day), level: x.score >= 6 ? 'ดีมาก' : x.score >= 3 ? 'ดี' : 'พอใช้' }));
         return { purpose: P, days: n, capped, excluded: all.filter((x) => x.blocked).length, excludedOfficer: all.filter((x) => x.blocked && x.offNote && x.offNote.includes('ต้องห้าม')).length, ranked, rule: RULE(P) };
     }
-    const RULE = (P) => `เกณฑ์: ธาตุของราศีบนและราศีล่างของวันที่ดวงต้องการ +2 ที่ไม่ต้องการ −2 · สิบเทพของวันตรงกับเรื่อง${P.wedding ? ' (ดาวคู่ครอง)' : ''} +1.5 ถึง +2 · ภาคีกับวังคู่ครอง +${P.wedding ? 3 : 1} · เดือนจรที่ธาตุส่งเสริมหรือไม่ส่งเสริม ±0.5 ต่อแต้ม · 12 เทพประจำวัน: เทพที่เหมาะกับเรื่อง +1.5 วันกลุ่มกลางที่ไม่เหมาะ −1 และตัดวัน${(AL ? AL.PURPOSE[P.id].block : ['破', '闭']).join(' ')} ออก · ตัดวันที่ชงวังคู่ครองออก${P.calm || P.wedding ? ' และตัดวันที่ชงปีเกิด' : ' (วันที่ชงปีเกิดหัก 2)'}${P.wedding ? ' · คิดจากดวงทั้งสองคนแล้วเฉลี่ย วันที่ชงดวงคนใดคนหนึ่งจะถูกตัดออก' : ''} · ยามดีคือยามที่ธาตุให้คุณ ตรงกับเรื่อง และไม่ชงวังคู่ครอง เลือกเฉพาะช่วง 05.00–21.00`;
-    return { find, PURPOSES, MAX_DAYS };
+    const RULE = (P) => `เกณฑ์: ธาตุของราศีบนและราศีล่างของวันที่ดวงต้องการ +2 ที่ไม่ต้องการ −2 ·${P.groups.length || P.wedding ? ` สิบเทพของวันตรงกับเรื่อง${P.wedding ? ' (ดาวคู่ครอง)' : ''} +1.5 ถึง +2 ·` : ''} ภาคีกับวังคู่ครอง +${P.wedding ? 3 : 1} · เดือนจรที่ธาตุส่งเสริมหรือไม่ส่งเสริม ±0.5 ต่อแต้ม · 12 เทพประจำวัน: เทพที่เหมาะกับเรื่อง +1.5 วันกลุ่มกลางที่ไม่เหมาะ −1 และตัดวัน${(AL ? AL.PURPOSE[P.id].block : ['破', '闭']).join(' ')} ออก · ตัดวันที่ชงวังคู่ครองออก${P.calm || P.wedding ? ' และตัดวันที่ชงปีเกิด' : ' (วันที่ชงปีเกิดหัก 2)'}${P.wedding ? ' · คิดจากดวงทั้งสองคนแล้วเฉลี่ย วันที่ชงดวงคนใดคนหนึ่งจะถูกตัดออก' : ''} · ยามดีคือยามที่ธาตุให้คุณ ตรงกับเรื่อง และไม่ชงวังคู่ครอง เลือกเฉพาะช่วง 05.00–21.00`;
+    return { find, classify, KEYWORDS, PURPOSES, MAX_DAYS };
 });
 
 </script>
@@ -4516,7 +4535,7 @@ body.gen .why .src { display: block; }
                 execute: (i) => { const d = parseDate(i.date); const x = Y.day(chart, an, d.year, d.month, d.day, false), hs = Y.hours(chart, an, d.year, d.month, d.day).filter((h) => h.from >= 5 && h.to <= 23).sort((a, b) => b.rank - a.rank).slice(0, 3);
                     const off = AL.officer(chart, d.year, d.month, d.day);
                     return `${x.label} (${x.pillar.zh}): ${x.level}${off ? ` · ${off.name} ${off.zh}` : ''} · เหมาะ: ${x.good.join(', ') || '—'} · ควรเลี่ยง: ${x.avoid.join(', ') || '—'} · ` + x.topics.map((t) => `${t.name} ${t.level}`).join(', ') + ` · ยามดี: ${hs.map((h) => `${h.label} ${h.time}`).join(', ')}`; } },
-            { name: 'find_auspicious', description: 'หาฤกษ์ตามดวงของคนนี้ ในช่วงไม่เกิน 92 วัน คืน 5 วันที่ดีที่สุดพร้อมยามดี · purpose: contract (เซ็นสัญญา ซื้อบ้าน) business (เปิดร้าน เริ่มธุรกิจ) deal (เจรจา ลงทุน) job (สมัครงาน สอบ ราชการ) move (ย้ายบ้าน เดินทางไกล) wedding (แต่งงาน หมั้น)',
+            { name: 'find_auspicious', description: 'หาฤกษ์ตามดวงของคนนี้ ในช่วงไม่เกิน 92 วัน คืน 5 วันที่ดีที่สุดพร้อมยามดี · purpose: contract (เซ็นสัญญา ซื้อบ้าน) business (เปิดร้าน เริ่มธุรกิจ) deal (เจรจา ลงทุน) job (สมัครงาน สอบ ราชการ) move (ย้ายบ้าน เดินทางไกล) wedding (แต่งงาน หมั้น) general (เรื่องอื่นที่ไม่เข้ากลุ่มข้างต้น เช่น ผ่าตัด ทำบุญ)',
                 inputSchema: { type: 'object', properties: { purpose: { type: 'string', enum: AU.PURPOSES.map((p) => p.id) }, from: { type: 'string', description: 'YYYY-MM-DD' }, to: { type: 'string', description: 'YYYY-MM-DD' } }, required: ['purpose', 'from', 'to'] },
                 execute: (i) => { const res = AU.find([{ chart, an, name: 'ผู้ถาม' }], String(i.purpose), parseDate(i.from), parseDate(i.to));
                     if (!res.ranked.length) return `ไม่พบวันที่เหมาะสำหรับ${res.purpose.name}ในช่วงนี้ (ตัดวันต้องห้าม ${res.excluded} วัน)`;
@@ -4616,7 +4635,7 @@ body.gen .why .src { display: block; }
     return `<div class="glyph"><span class="han e${E(el)}">${ch}</span><span class="th">${th} · ${el}${yang ? '+' : '−'}</span></div>`;
   }
 
-  let dayStart = null, daySel = 0, hourSel = null, auspState = null;
+  let dayStart = null, daySel = 0, hourSel = null, auspState = null, auspManual = false;
   let PRO = false; try { PRO = localStorage.getItem('bazi.mode') === 'pro'; } catch (e) {}
   // โหมด: คนทั่วไป (คำตอบก่อน เหตุผลพับไว้) · มืออาชีพ (แสดงเสา สิบเทพ ธาตุ และที่มาเต็ม)
   const applyMode = () => {
@@ -5283,28 +5302,36 @@ body.gen .why .src { display: block; }
     const drawAuspForm = () => {
       const plus = (n) => { const t = new Date(TODAY.year, TODAY.month - 1, TODAY.day + n); return iso({ year: t.getFullYear(), month: t.getMonth() + 1, day: t.getDate() }); };
       const cur = St.find(curInput()), others = St.list().filter((o) => !cur || o.id !== cur.id);
-      const keep = auspState || { purpose: 'contract', from: iso(TODAY), to: plus(30), partner: '' };
+      const keep = auspState || { purpose: 'contract', from: iso(TODAY), to: plus(30), partner: '', text: '', rule: 'general', manual: false };
+      const effP = () => $('aPur').value === 'custom' ? $('aRule').value : $('aPur').value;
       $('segAusp').innerHTML = `
         <section class="panel">
           <h2>หาฤกษ์ตามดวงส่วนตัว</h2>
           <p class="sub" style="margin-top:0">เลือกเรื่องที่จะทำและช่วงวันที่ (ไม่เกิน 3 เดือน) แอปจะหาวันและยามที่ส่งเสริมดวงของ <b>${escH(name || 'ดวงนี้')}</b> มากที่สุด 5 อันดับ</p>
           <form id="auspForm" class="ausf">
-            <div class="f"><label class="label" for="aPur">เรื่องที่จะทำ</label><select id="aPur">${BaziAuspicious.PURPOSES.map((p) => `<option value="${p.id}"${p.id === keep.purpose ? ' selected' : ''}>${p.name}</option>`).join('')}</select></div>
+            <div class="f"><label class="label" for="aPur">เรื่องที่จะทำ</label><select id="aPur">${BaziAuspicious.PURPOSES.filter((p) => p.id !== 'general').map((p) => `<option value="${p.id}"${p.id === keep.purpose ? ' selected' : ''}>${p.name}</option>`).join('')}<option value="custom"${keep.purpose === 'custom' ? ' selected' : ''}>✏️ พิมพ์เรื่องที่ต้องการเอง</option></select></div>
+            <div class="f" id="aTxtW"${keep.purpose === 'custom' ? '' : ' hidden'}><label class="label" for="aTxt">พิมพ์เรื่องที่จะทำ</label><input type="text" id="aTxt" maxlength="60" placeholder="เช่น จดทะเบียนบริษัท ซื้อรถ ผ่าตัด" value="${escH(keep.text || '')}">
+              <span class="arule"><label for="aRule">ระบบใช้เกณฑ์:</label> <select id="aRule">${BaziAuspicious.PURPOSES.map((p) => `<option value="${p.id}"${p.id === keep.rule ? ' selected' : ''}>${p.name}</option>`).join('')}</select></span></div>
             <div class="f"><label class="label" for="aFrom">ตั้งแต่วันที่</label><input type="date" id="aFrom" value="${keep.from}"></div>
             <div class="f"><label class="label" for="aTo">ถึงวันที่</label><input type="date" id="aTo" value="${keep.to}"></div>
-            <div class="f" id="aPartW"${keep.purpose === 'wedding' ? '' : ' hidden'}><label class="label" for="aPart">ดวงของคู่ (จากดวงที่บันทึก)</label>${others.length ? `<select id="aPart"><option value="">— เลือกดวงคู่ —</option>${others.map((o) => `<option value="${o.id}"${o.id === keep.partner ? ' selected' : ''}>${escH(o.name || 'ไม่ระบุชื่อ')} · ${fmtD(o)}</option>`).join('')}</select>` : '<p class="note" style="margin:4px 0 0">ยังไม่มีดวงอื่นที่บันทึกไว้ บันทึกดวงคู่ได้ที่เมนูดวงคู่ (ติ๊ก "บันทึกดวงนี้ไว้ด้วย") หรือหาฤกษ์จากดวงของคุณคนเดียวก่อนก็ได้</p>'}</div>
+            <div class="f" id="aPartW"${(keep.purpose === 'custom' ? keep.rule : keep.purpose) === 'wedding' ? '' : ' hidden'}><label class="label" for="aPart">ดวงของคู่ (จากดวงที่บันทึก)</label>${others.length ? `<select id="aPart"><option value="">— เลือกดวงคู่ —</option>${others.map((o) => `<option value="${o.id}"${o.id === keep.partner ? ' selected' : ''}>${escH(o.name || 'ไม่ระบุชื่อ')} · ${fmtD(o)}</option>`).join('')}</select>` : '<p class="note" style="margin:4px 0 0">ยังไม่มีดวงอื่นที่บันทึกไว้ บันทึกดวงคู่ได้ที่เมนูดวงคู่ (ติ๊ก "บันทึกดวงนี้ไว้ด้วย") หรือหาฤกษ์จากดวงของคุณคนเดียวก่อนก็ได้</p>'}</div>
             <div class="f fbtn"><button type="submit">หาฤกษ์</button></div>
           </form>
           <p class="note">นี่คือฤกษ์ที่ดูจากดวงของคุณเท่านั้น (วันและยามที่ธาตุส่งเสริมดวง และไม่ชงดวงเดิม) ไม่ได้รวมระบบของปฏิทินจีน (通书) เช่น 12 เทพประจำวัน (建除) หรือวันมงคล/อัปมงคล (黄道/黑道) ถ้าเป็นงานใหญ่ควรดูประกอบกับปฏิทินจีนหรือผู้ให้ฤกษ์</p>
         </section>
         <section class="panel" id="auspOut" aria-live="polite"></section>`;
-      $('aPur').onchange = () => { $('aPartW').hidden = $('aPur').value !== 'wedding'; };
+      auspManual = !!keep.manual;
+      const sync = () => { $('aTxtW').hidden = $('aPur').value !== 'custom'; $('aPartW').hidden = effP() !== 'wedding'; };
+      $('aPur').onchange = () => { sync(); if (!$('aTxtW').hidden) $('aTxt').focus(); };
+      $('aTxt').oninput = () => { if (!auspManual) $('aRule').value = BaziAuspicious.classify($('aTxt').value); sync(); };
+      $('aRule').onchange = () => { auspManual = true; sync(); };
       $('auspForm').onsubmit = (ev) => { ev.preventDefault(); runAusp(); };
       if (auspState && auspState.ran) runAusp();
     };
     const runAusp = () => {
-      const pid = $('aPur').value, f = $('aFrom').value, t = $('aTo').value, part = $('aPart') ? $('aPart').value : '';
-      auspState = { purpose: pid, from: f, to: t, partner: part, ran: true };
+      const sel = $('aPur').value, custom = sel === 'custom', txt = custom ? $('aTxt').value.trim() : '';
+      const pid = custom ? $('aRule').value : sel, f = $('aFrom').value, t = $('aTo').value, part = $('aPart') ? $('aPart').value : '';
+      auspState = { purpose: sel, from: f, to: t, partner: part, text: txt, rule: custom ? pid : (auspState && auspState.rule) || 'general', manual: auspManual, ran: true };
       const out = $('auspOut');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || !/^\d{4}-\d{2}-\d{2}$/.test(t)) { out.innerHTML = '<p>กรุณาเลือกวันที่ให้ครบ</p>'; return; }
       const [fy, fm, fd] = f.split('-').map(Number), [ty, tm, td] = t.split('-').map(Number);
@@ -5319,7 +5346,7 @@ body.gen .why .src { display: block; }
       } else if (pid === 'wedding') partNote = '<p class="tnote">ยังไม่ได้เลือกดวงของคู่ ผลนี้ดูจากดวงของคุณคนเดียว วันที่ได้อาจชงดวงของอีกฝ่าย ควรเลือกดวงคู่เพื่อเช็กทั้งสองคน</p>';
       const res = BaziAuspicious.find(people, pid, { year: fy, month: fm, day: fd }, { year: ty, month: tm, day: td });
       const who = people.length > 1 ? `${escH(people[0].name)} และ ${escH(people[1].name)}` : escH(people[0].name);
-      out.innerHTML = `<h2>ฤกษ์${res.purpose.name}</h2>
+      out.innerHTML = `<h2>ฤกษ์${custom && txt ? escH(txt) : res.purpose.name}</h2>${custom ? `<p class="tnote">ใช้เกณฑ์: ${res.purpose.name}${txt ? '' : ' (ยังไม่ได้พิมพ์เรื่อง)'}</p>` : ''}
         <p class="sub" style="margin-top:0">ของ ${who} · ดู ${res.days} วัน${res.capped ? ' (จำกัดไว้ 3 เดือนแรกของช่วงที่เลือก)' : ''} · ตัดออก ${res.excluded} วัน (ชงดวง หรือเป็นวันต้องห้ามตามเทพประจำวัน ${res.excludedOfficer} วัน)</p>
         ${partNote}
         ${res.ranked.length ? res.ranked.map((x, i) => `<div class="rblock arank">

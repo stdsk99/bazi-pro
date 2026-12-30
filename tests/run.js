@@ -128,6 +128,12 @@ eq('หาฤกษ์: ไม่เกิน 5 อันดับ เรีย�
   const noClash = (x, c) => (x.pillar.branch + 6) % 12 !== c.pillars.day.branch;
   return [a.days, a.capped, a.ranked.length, a.ranked.every((x, i, L) => !i || L[i - 1].score >= x.score), a.ranked.every((x) => noClash(x, r)), a.ranked.every((x) => x.hours.every((h) => h.from >= 5 && h.to <= 21)), w.ranked.every((x) => x.per.length === 2 && noClash(x, r) && noClash(x, p2) && (x.pillar.branch + 6) % 12 !== p2.pillars.year.branch)]; })(), [92, true, 5, true, true, true, true]);
 
+eq('หาฤกษ์เรื่องที่พิมพ์เอง: จัดกลุ่มจากคำ (คำไม่ตรงใช้เรื่องทั่วไป) และเกณฑ์เรื่องทั่วไปหาฤกษ์ได้ ไม่มีวันต้องห้าม 破 闭 และไม่ชงวังคู่ครอง', (() => {
+  const c = ['จดทะเบียนสมรส', 'จดทะเบียนบริษัท', 'ซื้อรถ', 'เซ็นสัญญาเช่า', 'สอบสัมภาษณ์', 'ย้ายงาน', 'ซื้อหุ้น', 'ขึ้นบ้านใหม่', 'ผ่าตัด', 'ทำบุญ', '', '  เปิด ร้าน  '].map(Au.classify);
+  const r = calc(1990, 1, 15, 10, 30), g = Au.find([{ chart: r, an: An.analyze(r), name: 'ก' }], 'general', { year: 2026, month: 12, day: 1 }, { year: 2027, month: 2, day: 28 });
+  return [c, g.purpose.id, g.ranked.length > 0, g.ranked.every((x) => !['破', '闭'].includes(x.officer.zh) && (x.pillar.branch + 6) % 12 !== r.pillars.day.branch), /สิบเทพของวันตรงกับเรื่อง/.test(g.rule)]; })(),
+  [['wedding', 'business', 'contract', 'contract', 'job', 'job', 'deal', 'move', 'general', 'general', 'general', 'business'], 'general', true, true, false]);
+
 const Ss = require('../js/shensha.js'), Pl = require('../js/plain.js');
 eq('ดาวพิเศษ: 庚 ดิถี ผู้อุปถัมภ์ที่ 丑未 · ปีเกิด 午 ดอกท้อที่ 卯 ม้าที่ 申 · ดวง 1990 มีผู้อุปถัมภ์ที่เสาเดือน 丑', (() => { const r = calc(1990, 1, 15, 10, 30); return [Ss.hits(r, 1).map((x) => x.id).includes('guiren'), Ss.hits(r, 3).some((x) => x.id === 'taohua' && x.by.includes('ปีเกิด')), Ss.hits(r, 8).some((x) => x.id === 'yima'), Ss.natal(r).map((x) => x.id + '@' + x.at.join()).join()]; })(), [true, true, true, 'guiren@เสาเดือน']);
 eq('โหมดทั่วไป: วัน 甲戌 (27 ต.ค. 2026) หัวเรื่องเงินจร ชงวังคู่ครองขึ้นป้ายและเลี่ยงเซ็นสัญญา · ทุกเสาจร 60 แบบมีหัวเรื่อง 3/3 ข้อและ 4 ด้าน', (() => { const r = calc(1990, 1, 15, 10, 30), an = An.analyze(r); const R = Pl.reading(r, an, r.daily(2026, 10, 27).pillar, 'day');
