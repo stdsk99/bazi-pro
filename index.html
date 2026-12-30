@@ -18,15 +18,18 @@
   --wood: #2f7d3b; --fire: #b8352a; --earth: #9a6b12; --metal: #6b7378; --water: #1f5f9e;
   --w0: #e4f0e3; --w1: #f8e3df; --w2: #f3ead6; --w3: #e9ebec; --w4: #e0ebf6;
   --good: #1f7a4d; --bad: #a3443a;
+  --l5: #2f6b0e; --l4: #57931a; --l3: #878787; --l2: #e08e12; --l1: #d63f3e; --l5t: #ffffff; --l4w: #c0dd97; --l4t: #173404; --l3w: #ebebeb; --l3t: #444444; --l2w: #faeeda; --l2t: #633806; --l1w: #fbe3e3; --l1t: #791f1f; /* สีระดับดวง 5 ขั้น */
   --f-han: "Noto Serif SC", "Songti SC", "SimSun", serif;
   --f-body: "IBM Plex Sans Thai", "Sarabun", "Leelawadee UI", system-ui, sans-serif;
   --f-data: "IBM Plex Mono", ui-monospace, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --l5: #8fd14a; --l4: #6ea82f; --l3: #8d9490; --l2: #ef9f27; --l1: #ee6463; --l5t: #142703; --l4w: #2f4f12; --l4t: #d3ecb0; --l3w: #2f3532; --l3t: #cfd5d1; --l2w: #4a3108; --l2t: #fac775; --l1w: #501d1d; --l1t: #f7c1c1;
   --paper: #121715; --sheet: #19201d; --ink: #e6ebe7; --ink-soft: #9aa7a0; --rule: #2c3631;
   --jade: #6fc0b2; --jade-wash: #1d3330; --warn: #f0c060; --warn-wash: #33290f;
   --wood: #6cc27a; --fire: #ef7a6d; --earth: #d9a94a; --metal: #a9b2b7; --water: #6aa8e6; --w0: #1b2b1d; --w1: #33201d; --w2: #2f2716; --w3: #262a2c; --w4: #18263a; --good: #6fd19a; --bad: #f08a7e; color-scheme: dark } }
 :root[data-theme="dark"] {
+  --l5: #8fd14a; --l4: #6ea82f; --l3: #8d9490; --l2: #ef9f27; --l1: #ee6463; --l5t: #142703; --l4w: #2f4f12; --l4t: #d3ecb0; --l3w: #2f3532; --l3t: #cfd5d1; --l2w: #4a3108; --l2t: #fac775; --l1w: #501d1d; --l1t: #f7c1c1;
   --paper: #121715; --sheet: #19201d; --ink: #e6ebe7; --ink-soft: #9aa7a0; --rule: #2c3631;
   --jade: #6fc0b2; --jade-wash: #1d3330; --warn: #f0c060; --warn-wash: #33290f;
   --wood: #6cc27a; --fire: #ef7a6d; --earth: #d9a94a; --metal: #a9b2b7; --water: #6aa8e6; --w0: #1b2b1d; --w1: #33201d; --w2: #2f2716; --w3: #262a2c; --w4: #18263a; --good: #6fd19a; --bad: #f08a7e; color-scheme: dark }
@@ -453,10 +456,19 @@ body.gen .why .src { display: block; }
 .pasp, .phours { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
 .asp { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; padding: 9px 0; border-top: 1px solid var(--rule); } .pasp h4 + .asp { border-top: 0; padding-top: 2px; }
 .asp .ic { grid-row: 1 / 3; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--jade-wash); font-size: 1.1rem; }
-.asp .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.asp .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; } .asp .top b { white-space: nowrap; }
 .asp p { margin: 0; color: var(--ink-soft); line-height: 1.45; }
 .asp p.tip { grid-column: 2; margin-top: 4px; }
-.pbar { display: inline-flex; gap: 3px; } .pbar i { width: 18px; height: 6px; border-radius: 3px; background: var(--rule); } .pbar i.on { background: var(--jade); } .pbar.lo i.on { background: var(--bad); }
+.lvw { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; flex: none; }
+.pbar { display: inline-flex; gap: 3px; align-items: center; } .pbar i { width: 18px; height: 6px; border-radius: 3px; background: var(--rule); }
+.lv4 .pbar i, .lv5 .pbar i { height: 11px; }
+.lv1 .pbar i.on { background: var(--l1); } .lv2 .pbar i.on { background: var(--l2); } .lv3 .pbar i.on { background: var(--l3); } .lv4 .pbar i.on { background: var(--l4); } .lv5 .pbar i.on { background: var(--l5); }
+.lvt { min-width: 5.4em; text-align: center; font-size: .85rem; font-weight: 700; line-height: 1.5; padding: 2px 10px; border-radius: 8px; white-space: nowrap; }
+.lv1 .lvt, .hr .htg.b, .nowline .htg.b { background: var(--l1w); color: var(--l1t); } .lv2 .lvt { background: var(--l2w); color: var(--l2t); } .lv3 .lvt, .hr .htg.m, .nowline .htg.m { background: var(--l3w); color: var(--l3t); }
+.lv4 .lvt, .hr .htg.g, .nowline .htg.g { background: var(--l4w); color: var(--l4t); } .lv5 .lvt { background: var(--l5); color: var(--l5t); }
+.hr .htg:not(.nw), .nowline .htg { border-color: transparent; font-weight: 700; }
+@media (max-width: 480px) { .asp .lvw { gap: 6px; } .asp .pbar { gap: 2px; } .asp .pbar i { width: 13px; } .asp .lvt { min-width: 0; padding: 1px 8px; } }
+.lvw, .lvw *, .hr .htg, .nowline .htg { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .pbal { margin: 2px 0 6px !important; }
 .prhy .rz { padding: 8px 0 8px 12px; border-left: 4px solid var(--rule); margin: 6px 0; } .prhy .rz.g { border-color: var(--good); } .prhy .rz.b { border-color: var(--bad); } .prhy .rz span { color: var(--ink-soft); } .prhy .rz p { margin: 2px 0 0; }
 .hdo { margin: 4px 0 0 !important; font-size: .92rem; }
@@ -473,7 +485,7 @@ body.gen .why .src { display: block; }
 .hr .src { margin: 4px 0 0; }
 .phours .best { background: var(--jade-wash); border-radius: 10px; padding: 7px 12px; margin-bottom: 8px; }
 .hr { display: grid; grid-template-columns: 4px 1fr; gap: 0 12px; padding: 9px 0; border-top: 1px solid var(--rule); }
-.hr .ln { border-radius: 2px; } .hr.g .ln { background: var(--good); } .hr.m .ln { background: var(--rule); } .hr.b .ln { background: var(--bad); }
+.hr .ln { border-radius: 2px; } .hr.g .ln { background: var(--l4); } .hr.m .ln { background: var(--rule); } .hr.b .ln { background: var(--l1); }
 .hr.now { background: var(--jade-wash); border-radius: 10px; }
 .hr .t { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .hr .t small { color: var(--ink-soft); }
 .hr p { margin: 2px 0 0; }
@@ -850,9 +862,11 @@ body.gen .why .src { display: block; }
     $('t-luck').textContent = PRO ? 'วัยจร' : 'ดวง 10 ปี'; $('t-year').textContent = PRO ? 'ปีจร' : 'ดวงรายปี'; $('t-today').textContent = PRO ? 'วันนี้ & ฤกษ์' : 'วันนี้';
   };
   const LV5 = ['ต้องระวัง', 'ติดขัด', 'กลาง', 'ดี', 'ดีมาก'];
+  // แถบ 5 ขีด + ป้ายชื่อระดับ (n = 1–5) · extra = ข้อความต่อท้ายป้าย เช่น คะแนน
+  const lvBar = (n, extra = '') => `<span class="lvw lv${n}"><span class="pbar" role="img" aria-label="${n} จาก 5">${[1, 2, 3, 4, 5].map((k) => `<i${k <= n ? ' class="on"' : ''}></i>`).join('')}</span><span class="lvt">${n === 5 ? '<span aria-hidden="true">★ </span>' : ''}${LV5[n - 1]}${extra}</span></span>`;
   const plainHTML = (R) => `<div class="phero"><div class="pchips">${R.chips.map((c) => `<span class="pchip ${c.tone > 0 ? 'ok' : c.tone < 0 ? 'warn' : 'mid'}">${escH(c.t)}</span>`).join('')}</div><h3 class="ptitle">${escH(R.title)}</h3><p>${escH(R.lead)}</p></div>
     <div class="pdo"><div class="g"><h4>เหมาะทำ</h4><ul>${R.do.map((t) => `<li>${escH(t)}</li>`).join('')}</ul></div><div class="b"><h4>ควรเลี่ยง</h4><ul>${R.avoid.map((t) => `<li>${escH(t)}</li>`).join('')}</ul></div></div>
-    <div class="pasp"><h4>แต่ละด้าน</h4>${R.aspects.map((a) => `<div class="asp"><span class="ic" aria-hidden="true">${a.icon}</span><div class="top"><b>${a.name}</b><span class="pbar${a.bars <= 2 ? ' lo' : ''}" role="img" aria-label="${a.bars} จาก 5">${[1, 2, 3, 4, 5].map((k) => `<i${k <= a.bars ? ' class="on"' : ''}></i>`).join('')}</span></div><p>${escH(a.text)}</p></div>`).join('')}</div>`;
+    <div class="pasp"><h4>แต่ละด้าน</h4>${R.aspects.map((a) => `<div class="asp"><span class="ic" aria-hidden="true">${a.icon}</span><div class="top"><b>${a.name}</b>${lvBar(a.bars)}</div><p>${escH(a.text)}</p></div>`).join('')}</div>`;
   const kongNote = (q) => window.BaziAlmanac && window.__chart && BaziAlmanac.isKong(window.__chart, q.branch) ? `<div class="lsum">ราศีล่าง ${BaziCore.BRANCHES[q.branch]} ตกกงหวั่ง (空亡) ของดวง ผลทั้งดีและร้ายของช่วงนี้จะเบาลง</div>` : '';
   const techOpen = () => PRO ? '' : '<details class="why"><summary>ดูเหตุผลทางดวง</summary>';
   const techClose = () => PRO ? '' : '</details>';
@@ -1336,7 +1350,7 @@ body.gen .why .src { display: block; }
         <button type="button" class="ycard" data-go="mBest"><b>เดือนที่ดีที่สุดของคุณ</b><span>${bestTxt}</span><small>${M.best.length === 1 ? M.best[0].good[0] || '' : `${M.best.length} เดือนคะแนนเท่ากัน`}</small></button>
         <button type="button" class="ycard" data-go="taisui"><b>ไท้ส่วยปีนี้ · ปีหน้า</b><span><span class="${tcls(T[0].tone)}">${T[0].year} ${T[0].status}</span> · <span class="${tcls(T[1].tone)}">${T[1].year} ${T[1].status}</span></span><small>สถานะกับไท้ส่วย ช่วงที่ควรระวัง และแนวทางไหว้</small></button>
       </div>`;
-      $('ytopics').innerHTML = `<h2>อ่านทีละด้าน ปี ${yearSel}</h2>${S.topics.map((t) => `<div class="rblock ytopic"><div class="mih"><h3>${t.name}</h3>${PRO ? `<span class="tlv ${tcls(t.tone)}">${LV5[BaziPlain.bars(t.score) - 1]} (${t.score > 0 ? '+' : ''}${t.score})</span>` : `<span class="pbar${BaziPlain.bars(t.score) <= 2 ? ' lo' : ''}">${[1, 2, 3, 4, 5].map((k) => `<i${k <= BaziPlain.bars(t.score) ? ' class="on"' : ''}></i>`).join('')}</span>`}</div><p>${escH(t.text)}</p><p class="mpred"><b>ควรทำ</b> ${escH(t.todo)}</p>${t.note ? `<p class="tnote"><b>ทำไมไม่ตรงกับภาพรวม</b> ${escH(t.note)}</p>` : ''}<p class="src">ที่มา: ${escH(t.why)}</p></div>`).join('')}`;
+      $('ytopics').innerHTML = `<h2>อ่านทีละด้าน ปี ${yearSel}</h2>${S.topics.map((t) => `<div class="rblock ytopic"><div class="mih"><h3>${t.name}</h3>${lvBar(BaziPlain.bars(t.score), PRO ? ` (${t.score > 0 ? '+' : ''}${t.score})` : '')}</div><p>${escH(t.text)}</p><p class="mpred"><b>ควรทำ</b> ${escH(t.todo)}</p>${t.note ? `<p class="tnote"><b>ทำไมไม่ตรงกับภาพรวม</b> ${escH(t.note)}</p>` : ''}<p class="src">ที่มา: ${escH(t.why)}</p></div>`).join('')}`;
       $('taisui').innerHTML = `<h2>ไท้ส่วย 太岁</h2><p class="sub" style="margin-top:0">ไท้ส่วยคือเทพประจำปีตามนักษัตรของปีนั้น ดูว่าปีเกิดและวังคู่ครองของคุณชง เฮ้ง ไห่ หรือผั่วกับปีไหม</p>${T.map((x) => `<div class="rblock"><div class="mih"><h3>ปี ${x.year} ${x.zh} ปี${x.animal}${x.year === yearSel ? ' (ปีที่เลือก)' : ' (ปีหน้า)'}</h3><span class="tlv ${tcls(x.tone)}">${x.status}</span></div>${x.hits.length ? `<dl class="ritems">${x.hits.map((h) => `<dt>${escH(h.name)}</dt><dd>${escH(h.text)}<br><b>ควรระวัง:</b> ${escH(h.care)}<span class="src" style="display:block">ที่มา: ${escH(h.source)}</span></dd>`).join('')}</dl><p class="note">${escH(x.pray)}</p>` : '<p>ปีเกิดและวังคู่ครองไม่ชง เฮ้ง ไห่ หรือผั่วกับไท้ส่วยปีนี้ จึงไม่อยู่ในกลุ่มที่นิยมไหว้แก้ชง</p>'}</div>`).join('')}`;
       $('mSum').innerHTML = `<div class="mcount">${PRO ? `<span>ดีมาก <b class="r-good">${M.count.great}</b></span><span>ดี <b class="r-good">${M.count.good}</b></span><span>กลาง <b class="r-mix">${M.count.mix}</b></span><span>ติดขัด/ต้องระวัง <b class="r-bad">${M.count.bad}</b></span>` : `<span>ดี <b class="r-good">${M.count.great + M.count.good}</b></span><span>กลาง <b class="r-mix">${M.count.mix}</b></span><span>ควรระวัง <b class="r-bad">${M.count.bad}</b></span>`}<span class="unit">เดือน</span></div>
         <div class="panel mbest" id="mBest"><h3>เดือนที่ดีที่สุดของคุณในปี ${yearSel}</h3>${M.best.map((m) => `<div class="mb"><b>${m.label}</b> <span class="r-good">${m.level}</span><p>เหมาะกับ: ${m.good.length ? m.good.join(' · ') : 'งานประจำและการวางแผน'}</p></div>`).join('')}${M.top <= 0 ? '<p class="note">ปีนี้ไม่มีเดือนที่ธาตุส่งเสริมชัดเจน เดือนข้างบนคือเดือนที่ดีที่สุดเมื่อเทียบกันในปีนี้</p>' : ''}<p class="note">${M.rule}</p></div>`;
@@ -1443,7 +1457,7 @@ body.gen .why .src { display: block; }
           <div class="phero"><div class="pchips">${DD.chips.map((c) => `<span class="pchip ${c.tone > 0 ? 'ok' : c.tone < 0 ? 'warn' : 'mid'}">${escH(c.t)}</span>`).join('')}</div>
             <h3 class="ptitle">${escH(DD.title)}</h3><p class="pbal"><b>ภาพรวม${W}: ${escH(DD.level)}</b> (${escH(DD.balance)})</p><p>${escH(DD.overview)}</p>${DD.overviewMore ? `<p>${escH(DD.overviewMore)}</p>` : ''}<p class="src">ที่มา: ${escH(DD.src)}</p></div>
           <div class="pasp prhy"><h4>จังหวะของ${W}</h4>${DD.periods.map((z) => `<div class="rz ${cls(z.tone)}"><b>${escH(z.name)}</b> <span>${escH(z.span)}</span><p>${escH(z.text)}</p></div>`).join('')}</div>
-          <div class="pasp"><h4>แต่ละด้าน</h4>${DD.aspects.map((a) => `<div class="asp"><span class="ic" aria-hidden="true">${a.icon}</span><div class="top"><b>${a.name}</b><span class="pbar${a.bars <= 2 ? ' lo' : ''}" role="img" aria-label="${a.bars} จาก 5">${[1, 2, 3, 4, 5].map((k) => `<i${k <= a.bars ? ' class="on"' : ''}></i>`).join('')}</span></div><p>${escH(a.text)}</p></div>`).join('')}</div>
+          <div class="pasp"><h4>แต่ละด้าน</h4>${DD.aspects.map((a) => `<div class="asp"><span class="ic" aria-hidden="true">${a.icon}</span><div class="top"><b>${a.name}</b>${lvBar(a.bars)}</div><p>${escH(a.text)}</p></div>`).join('')}</div>
           <div class="pasp plk"><h4>เคล็ดเสริมดวง${W}</h4><ul>${DD.lucky.map((t) => `<li>${escH(t)}</li>`).join('')}</ul></div>
           <div class="pdo"><div class="g"><h4>เหมาะทำ</h4><ul>${DD.do.map((t) => `<li>${escH(t)}</li>`).join('')}</ul></div><div class="b"><h4>ควรเลี่ยง</h4><ul>${DD.avoid.map((t) => `<li>${escH(t)}</li>`).join('')}</ul></div></div>
           ${OF ? `<div class="offbox"><b>เทพประจำวัน: ${OF.name} ${OF.zh}</b> <span class="htg ${OF.tone > 0 ? 'g' : OF.tone < 0 ? 'b' : 'm'}">${OF.tone > 0 ? 'วันใช้ได้' : OF.tone < 0 ? 'ไม่ควรใช้ทำเรื่องสำคัญ' : 'วันกลาง'}</span><p>เหมาะ: ${OF.good} · เลี่ยง: ${OF.bad}</p></div>` : ''}
